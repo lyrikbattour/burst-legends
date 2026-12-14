@@ -94,7 +94,7 @@ h1,h2,h3,.ch{font-family:"Chakra Petch",sans-serif}
 #menu{justify-content:flex-start;background:radial-gradient(circle at 50% 18%,#2b2470 0,#0d0b1f 62%)}
 #menu h1{font-size:46px;text-align:center;line-height:1.05;margin:18px 0 0;letter-spacing:.03em;color:#fff;text-shadow:0 0 30px #ff7a1a88}
 #menu .tag{color:var(--mut);margin:4px 0 16px}
-#picks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}
+#picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
 .pk{background:#ffffff0d;border:2px solid #ffffff1a;border-radius:14px;padding:8px 6px 10px;text-align:center}
 .pk.sel{border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
 .pk canvas{width:60px;height:60px;display:block;margin:0 auto}
@@ -191,7 +191,7 @@ details ul{padding-left:18px;margin:8px 0 0}details li{margin-bottom:5px}
         <li><b>Lancer</b> : deux touches. La puissance donne l'endurance de départ, l'angle donne la stabilité et de l'énergie.</li>
       </ul>
     </details>
-    <div class="ver">Prototype v0.10 · mode Stratégie · stats à équilibrer</div>
+    <div class="ver">Prototype v0.11 · Tranchant d'Aurore jouable · stats à équilibrer</div>
   </section>
 
   <section class="ov" id="launch" hidden>
@@ -218,6 +218,7 @@ details ul{padding-left:18px;margin:8px 0 0}details li{margin-bottom:5px}
   </section>
 </div>
 <script src="parts.js"></script>
+<script src="tops.js"></script>
 <script src="arena.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
@@ -234,7 +235,9 @@ const TOPS={
   solaris:{nom:"Croc Écarlate",rot:-1,role:"Attaque",type:"atk",bres:0.85,parts:["croc","tranchant","crampon"],col:"#ff7a1a",col2:"#ffd23f",atk:1.3,def:0.9,mass:1,spd:1.15,decay:1.25,shape:[8,0.7],ult:{nom:"Morsure écarlate",type:"comet",dmg:26,spd:4.4}},
   bastion:{nom:"Sentinelle à Chaîne",rot:1,role:"Défense",type:"def",bres:1.5,parts:["chaine","bloc","sphere"],col:"#3fa9ff",col2:"#d6ecff",atk:0.95,def:1.4,mass:1.45,spd:0.85,decay:1.1,shape:[6,0.9],ult:{nom:"Chaîne sismique",type:"wave",dmg:21}},
   zephyr:{nom:"Titan de Soufre",rot:1,role:"Endurance",type:"end",parts:["titan","orbite","aiguille"],col:"#19d39a",col2:"#c9ffeb",atk:1,def:1,mass:0.9,spd:1.1,decay:0.75,bres:1,shape:[3,0.5],ult:{nom:"Nuage de soufre",type:"comet",dmg:16,spd:3.8,heal:22}},
-  equinoxe:{nom:"Gardien d'Orage",rot:0,role:"Équilibre",type:"bal",parts:["orage","pivot","hybride"],col:"#b98cff",col2:"#e4d6ff",atk:1.1,def:1.1,mass:1.1,spd:1,decay:1,bres:1.1,shape:[5,0.78],ult:{nom:"Œil de l'orage",type:"comet",dmg:20,spd:4,heal:10}}
+  equinoxe:{nom:"Gardien d'Orage",rot:0,role:"Équilibre",type:"bal",parts:["orage","pivot","hybride"],col:"#b98cff",col2:"#e4d6ff",atk:1.1,def:1.1,mass:1.1,spd:1,decay:1,bres:1.1,shape:[5,0.78],ult:{nom:"Œil de l'orage",type:"comet",dmg:20,spd:4,heal:10}},
+  /* toupie complète du fil 3D (pas encore découpée en anneau/disque/pointe) : stats fixes, hypothèses */
+  aurore:{nom:"Tranchant d'Aurore",rot:1,role:"Attaque",type:"atk",glb:"aurore",rar:4,parts:["croc","tranchant","crampon"],col:"#ff5fb8",col2:"#6fd8ff",atk:1.36,def:0.86,mass:0.95,spd:1.2,decay:1.22,bres:0.8,vscale:1.3,shape:[2,0.45],ult:{nom:"Aube jumelle",type:"comet",dmg:27,spd:4.6}}
 };
 /* pièces : stats issues de toupies-3d/catalog.json (hypothèses à équilibrer) */
 const PARTS={"ring":{"croc":{"type":"attaque","masse_g":16,"attaque":9,"defense":3,"endurance":3,"crans_burst":3},"chaine":{"type":"defense","masse_g":21,"attaque":3,"defense":9,"endurance":5,"crans_burst":6},"titan":{"type":"endurance","masse_g":19,"attaque":2,"defense":5,"endurance":9,"crans_burst":4},"orage":{"type":"equilibre","masse_g":18,"attaque":6,"defense":6,"endurance":6,"crans_burst":4}},"disc":{"tranchant":{"masse_g":20,"attaque":7,"defense":2,"endurance":3},"bloc":{"masse_g":34,"attaque":2,"defense":8,"endurance":5},"orbite":{"masse_g":30,"attaque":2,"defense":4,"endurance":9},"pivot":{"masse_g":27,"attaque":5,"defense":5,"endurance":6}},"driver":{"crampon":{"endurance":2,"crans_burst":0,"vitesse":9,"stabilite":3},"sphere":{"endurance":5,"crans_burst":2,"vitesse":4,"stabilite":9},"aiguille":{"endurance":9,"crans_burst":1,"vitesse":2,"stabilite":5},"hybride":{"endurance":6,"crans_burst":1,"vitesse":6,"stabilite":6}}};
@@ -259,9 +262,9 @@ const DECK=["frappe","frappe","frappe","rafale","rafale","garde","garde","souffl
 const DIFF=[{react:0.95,atk:0.35,guard:0.25,dodge:0.15,ult:0.4,launch:[0.55,0.85]},{react:0.6,atk:0.55,guard:0.5,dodge:0.3,ult:0.7,launch:[0.7,0.95]},{react:0.36,atk:0.7,guard:0.7,dodge:0.5,ult:0.95,launch:[0.85,1]}];
 const BREACH=[TAU/12,5*TAU/12,3*TAU/4], BW=0.15; /* alignées sur les brèches de l'arène Cratère Astral */
 const rnd=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>v<a?a:v>b?b:v;
-for(const k in TOPS)Object.assign(TOPS[k],partStats(TOPS[k].parts));
+for(const k in TOPS)if(!TOPS[k].glb)Object.assign(TOPS[k],partStats(TOPS[k].parts));
 let build=TOPS.solaris.parts.slice();
-const playerDef=()=>defFromParts(build);
+const playerDef=()=>TOPS[pick].glb?Object.assign({},TOPS[pick]):defFromParts(build);
 const isTour=()=>mode==="tournoi"||mode==="geste";
 
 let mode="tournoi", score=[0,0], foeKey=null, pick="solaris", foePick="rnd", bname="Toi", diff=1, state="menu", timeScale=1, pending=null, cine=null, roundOver=false, round=1, rtime=90, lstep=0, lpow=0, shake=0;
@@ -464,7 +467,9 @@ const K=1/(2*R);           // unités simulation -> unités 3D (toupie = diamèt
 let GL=null;               // {ren,scene,cam,ray,...} quand prêt
 const glbCache={};
 function loadPart(slot,name){const key=slot+"_"+name;if(!glbCache[key])glbCache[key]=new Promise((res,rej)=>{const b64=window.PARTS_GLB&&window.PARTS_GLB[key];if(!b64)return rej("pièce absente");const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);new window.ORB.GLTFLoader().parse(u.buffer,"",res,rej)}).then(g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});return g.scene});return glbCache[key]}
+function loadWhole(name){const key="top_"+name;if(!glbCache[key])glbCache[key]=new Promise((res,rej)=>{const b64=window.TOPS_GLB&&window.TOPS_GLB[name];if(!b64)return rej("toupie absente");new window.ORB.GLTFLoader().parse(b64buf(b64),"",res,rej)}).then(g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});return g.scene});return glbCache[key]}
 async function topModel(d){
+  if(d.glb){const w=(await loadWhole(d.glb)).clone(true),spin=new window.ORB.THREE.Group();spin.add(w);const g=new window.ORB.THREE.Group();g.add(spin);g.userData={spin,pieces:[w]};g.scale.setScalar(d.vscale||1.3);return g}
   const [r,dc,dr]=await Promise.all([loadPart("ring",d.parts[0]),loadPart("disc",d.parts[1]),loadPart("driver",d.parts[2])]);
   const spin=new window.ORB.THREE.Group();const pieces=[r.clone(true),dc.clone(true),dr.clone(true)];pieces.forEach(p=>spin.add(p));
   const g=new window.ORB.THREE.Group();g.add(spin);g.userData={spin,pieces};g.scale.setScalar(d.vscale||1.3);return g;
@@ -575,7 +580,7 @@ let PV=null;
 function initPreview(){const O=window.ORB;if(!O||PV)return;const T=O.THREE;const ren=new T.WebGLRenderer({canvas:$("pv"),antialias:true,alpha:true});ren.setPixelRatio(Math.min(2,window.devicePixelRatio||1));ren.toneMapping=T.NeutralToneMapping;
   const sc=new T.Scene();sc.environment=new T.PMREMGenerator(ren).fromScene(new O.RoomEnvironment(),0.04).texture;sc.add(new T.HemisphereLight(0xffffff,0x332266,0.8));const dl=new T.DirectionalLight(0xffffff,2);dl.position.set(2,4,3);sc.add(dl);
   const cam=new T.PerspectiveCamera(32,1,0.1,20);cam.position.set(0,1.75,2.25);cam.lookAt(0,0.4,0);PV={ren,sc,cam,m:null,key:""};ren.setSize(150,150,false)}
-async function updatePreview(){if(!PV)return;const d=playerDef(),key=d.parts.join();if(PV.key===key)return;PV.key=key;const m=await topModel(d);if(PV.key!==key)return;if(PV.m)PV.sc.remove(PV.m);PV.m=m;PV.sc.add(m)}
+async function updatePreview(){if(!PV)return;const d=playerDef(),key=d.glb||d.parts.join();if(PV.key===key)return;PV.key=key;const m=await topModel(d);if(PV.key!==key)return;if(PV.m)PV.sc.remove(PV.m);PV.m=m;PV.sc.add(m)}
 function drawPreview(){if(!PV||!PV.m)return;PV.m.userData.spin.rotation.y+=0.05;PV.m.rotation.z=Math.sin(performance.now()/700)*0.08;PV.ren.render(PV.sc,PV.cam)}
 
 
@@ -790,7 +795,7 @@ const RARE={croc:3,chaine:3,titan:3,orage:3},LVL=10,TQ=[["PARFAIT",1.5,"#ffd23f"
 const POSN={centre:"Centre",cote:"Côté",spec:"Coup spécial"},ACTN={atk:"Coup normal",def:"Défense",spec:"Coup spécial"};
 let ST={wait:[]};const T={on:false};
 const nf=v=>Math.round(v).toLocaleString("fr-FR");
-function sStats(d){const lv=1+(LVL-1)*0.02;return{pui:Math.round(d.atk*1000*lv),gar:Math.round(d.def*1000*lv),endMax:Math.round((10000+clamp((1.45-d.decay)/0.8,0,1)*8000)*lv/100)*100,rar:RARE[d.parts[0]]||3}}
+function sStats(d){const lv=1+(LVL-1)*0.02;return{pui:Math.round(d.atk*1000*lv),gar:Math.round(d.def*1000*lv),endMax:Math.round((10000+clamp((1.45-d.decay)/0.8,0,1)*8000)*lv/100)*100,rar:d.rar||RARE[d.parts[0]]||3}}
 function sSync(){for(const f of [P,E])f.spin=f.burstT?0:Math.max(0,f.sd.end/f.sd.endMax*100)}
 function sLater(t,fn){ST.wait.push({t,fn})}
 function sPanel(title,info,opts,cb){

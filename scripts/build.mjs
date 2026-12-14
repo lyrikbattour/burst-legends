@@ -25,5 +25,5 @@ for (const [fam, pkg, w] of fonts) {
 html = html.replace(/<link[^>]*fonts\.google[^>]*>\s*/g, "").replace("<style>", "<style>" + faces);
 writeFileSync(join(www, "index.html"), html);
 copyFileSync(join(root, "src/parts.js"), join(www, "parts.js"));
-for (const f of ["arena.js", "tribunes.js"]) copyFileSync(join(root, "src", f), join(www, f));
+for (const f of ["arena.js", "tribunes.js", "tops.js"]) copyFileSync(join(root, "src", f), join(www, f));
 console.log("www/ prêt");
