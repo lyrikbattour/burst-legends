@@ -191,7 +191,7 @@ details ul{padding-left:18px;margin:8px 0 0}details li{margin-bottom:5px}
         <li><b>Lancer</b> : deux touches. La puissance donne l'endurance de départ, l'angle donne la stabilité et de l'énergie.</li>
       </ul>
     </details>
-    <div class="ver">Prototype v0.11.1 · Tranchant d'Aurore personnalisable · stats à équilibrer</div>
+    <div class="ver">Prototype v0.11.2 · décor transparent devant les toupies · stats à équilibrer</div>
   </section>
 
   <section class="ov" id="launch" hidden>
@@ -507,14 +507,26 @@ function b64buf(b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=
 function loadArena(){
   if(!window.ARENA_GLB)return;const {T,scene}=GL;
   new window.ORB.GLTFLoader().parse(b64buf(window.ARENA_GLB),"",g=>{
-    const ar=g.scene,sc=K/4.25;ar.scale.setScalar(sc);ar.traverse(o=>{if(o.isMesh){o.receiveShadow=true;o.castShadow=false}});scene.add(ar);ar.updateMatrixWorld(true);
+    const ar=g.scene,sc=K/4.25;ar.scale.setScalar(sc);ar.traverse(o=>{if(o.isMesh){o.receiveShadow=true;o.castShadow=false}});scene.add(ar);ar.updateMatrixWorld(true);addOcc(ar);
     GL.proc.visible=false;
     // profil de la cuvette : hauteur du sol selon le rayon (lancer de rayons vers le bas, hors brèches)
     const ray=new T.Raycaster(),hl=[];
     for(let i=0;i<=44;i++){const r=i/40*K,a=Math.PI/2;ray.set(new T.Vector3(Math.cos(a)*r,20,Math.sin(a)*r),new T.Vector3(0,-1,0));const h=ray.intersectObject(ar,true);hl.push(h.length?h[0].point.y:0)}
     GL.hl=hl;
-    const tag=document.createElement("script");tag.src="tribunes.js";tag.onload=()=>{if(!window.TRIBUNES_GLB)return;new window.ORB.GLTFLoader().parse(b64buf(window.TRIBUNES_GLB),"",t=>{t.scene.scale.setScalar(sc);scene.add(t.scene);GL.deco.visible=false},()=>{})};document.body.appendChild(tag);
+    const tag=document.createElement("script");tag.src="tribunes.js";tag.onload=()=>{if(!window.TRIBUNES_GLB)return;new window.ORB.GLTFLoader().parse(b64buf(window.TRIBUNES_GLB),"",t=>{t.scene.scale.setScalar(sc);scene.add(t.scene);t.scene.updateMatrixWorld(true);addOcc(t.scene);GL.deco.visible=false},()=>{})};document.body.appendChild(tag);
   },e=>{console.warn("arène",e)});
+}
+/* décor qui peut masquer les toupies (piliers, arches, tribunes) : rendu transparent quand il est entre la caméra et une toupie */
+function addOcc(root){const {T}=GL,bb=new T.Box3(),sz=new T.Vector3();GL.occ=GL.occ||[];
+  root.traverse(o=>{if(!o.isMesh)return;bb.setFromObject(o);bb.getSize(sz);if(bb.max.y<0.7||Math.max(sz.x,sz.z)>K*1.6)return;
+    o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();o.userData.op=0;o.userData.bb=bb.clone().expandByScalar(0.25);GL.occ.push(o)})}
+function fadeOcc(rd){
+  if(!GL.occ||!GL.occ.length||!P||!P.m)return;const {T,cam}=GL,ray=GL.oray||(GL.oray=new T.Raycaster()),hit=new Set();
+  if(state!=="menu")for(const f of [P,E]){if(!f||!f.m||f.out)continue;const g=gh(f.x,f.y);for(const hy of [0.15,0.7]){const tp=new T.Vector3(f.x*K,g+hy,f.y*K),dir=tp.clone().sub(cam.position),L=dir.length();dir.normalize();ray.set(cam.position,dir);
+    for(const o of GL.occ){const ip=ray.ray.intersectBox(o.userData.bb,GL.v2||(GL.v2=new T.Vector3()));if(ip&&ip.distanceTo(cam.position)<L-0.45)hit.add(o)}}}
+  for(const o of GL.occ)if(o.userData.bb.distanceToPoint(cam.position)<1.2)hit.add(o);
+  for(const o of GL.occ){const tgt=hit.has(o)?1:0;o.userData.op+=(tgt-o.userData.op)*Math.min(1,rd*10);const ms=Array.isArray(o.material)?o.material:[o.material];
+    for(const m of ms){if(m.userData.o0===undefined){m.userData.o0=m.opacity;m.userData.t0=m.transparent}const a=o.userData.op;m.transparent=a>0.02||m.userData.t0;m.opacity=m.userData.o0*(1-0.82*a);m.depthWrite=a<0.5}}
 }
 function gh(x,y){if(!GL||!GL.hl)return 0;const r=Math.hypot(x,y)*40,i=Math.min(43,Math.floor(r)),f=Math.min(1,r-i);return GL.hl[i]*(1-f)+GL.hl[i+1]*f}
 async function placeTops(){
@@ -549,7 +561,7 @@ function render3D(){
     if(f.burstT){const t=(performance.now()-f.burstT)/1000;u.pieces.forEach((p,i)=>{const a=i*TAU/3+0.7;p.position.set(Math.cos(a)*t*2.2,Math.max(-0.2,(i===0?0:-0.3)+3.2*t-5*t*t)+(i===0?0.6*t:0),Math.sin(a)*t*2.2);p.rotation.set(t*(3+i),t*2,t*(i+1)*2)})}
     else u.pieces.forEach(p=>{p.position.set(0,0,0);p.rotation.set(0,0,0)});
   }
-  ren.render(scene,cam);
+  fadeOcc(rd);ren.render(scene,cam);
 }
 function render(){
   if(!GL){render2D();return}
