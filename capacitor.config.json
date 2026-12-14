@@ -1,0 +1,8 @@
+{
+  "appId": "com.burstlegends.prototype",
+  "appName": "Burst Legends",
+  "webDir": "www",
+  "backgroundColor": "#0d0b1f",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "never" }
+}
