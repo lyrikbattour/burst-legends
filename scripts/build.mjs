@@ -1,5 +1,5 @@
 // Copie src/ vers www/ et remplace three.js du CDN par une copie locale (jeu jouable hors ligne).
-import {mkdirSync, copyFileSync, readFileSync, writeFileSync, rmSync} from "node:fs";
+import {mkdirSync, copyFileSync, cpSync, readFileSync, writeFileSync, rmSync} from "node:fs";
 import {dirname, join} from "node:path";
 const root = join(dirname(new URL(import.meta.url).pathname), "..");
 const www = join(root, "www"), three = join(root, "node_modules", "three");
@@ -25,5 +25,5 @@ for (const [fam, pkg, w] of fonts) {
 html = html.replace(/<link[^>]*fonts\.google[^>]*>\s*/g, "").replace("<style>", "<style>" + faces);
 writeFileSync(join(www, "index.html"), html);
 copyFileSync(join(root, "src/parts.js"), join(www, "parts.js"));
-for (const f of ["arena.js", "tribunes.js"]) copyFileSync(join(root, "src", f), join(www, f));
+cpSync(join(root, "src/arenes"), join(www, "arenes"), {recursive: true});
 console.log("www/ prêt");
