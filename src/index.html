@@ -168,7 +168,7 @@ details ul{padding-left:18px;margin:8px 0 0}details li{margin-bottom:5px}
         <li><b>Lancer</b> : deux touches. La puissance donne l'endurance de départ, l'angle donne la stabilité et de l'énergie.</li>
       </ul>
     </details>
-    <div class="ver">Prototype v0.4 · nouveaux modèles 3D · stats à équilibrer</div>
+    <div class="ver">Prototype v0.5 · modèles 3D v2 · stats à équilibrer</div>
   </section>
 
   <section class="ov" id="launch" hidden>
@@ -427,13 +427,13 @@ function loadPart(slot,name){const key=slot+"_"+name;if(!glbCache[key])glbCache[
 async function topModel(d){
   const [r,dc,dr]=await Promise.all([loadPart("ring",d.parts[0]),loadPart("disc",d.parts[1]),loadPart("driver",d.parts[2])]);
   const spin=new window.ORB.THREE.Group();const pieces=[r.clone(true),dc.clone(true),dr.clone(true)];pieces.forEach(p=>spin.add(p));
-  const g=new window.ORB.THREE.Group();g.add(spin);g.userData={spin,pieces};return g;
+  const g=new window.ORB.THREE.Group();g.add(spin);g.userData={spin,pieces};g.scale.setScalar(d.vscale||1.3);return g;
 }
 function initGL(){
   const O=window.ORB;if(!O)return Promise.reject("three absent");
   const T=O.THREE,el=$("gl");
   const ren=new T.WebGLRenderer({canvas:el,antialias:true,alpha:true});ren.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
-  ren.toneMapping=T.ACESFilmicToneMapping;ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
+  ren.toneMapping=T.NeutralToneMapping;ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
   const scene=new T.Scene();const pm=new T.PMREMGenerator(ren);scene.environment=pm.fromScene(new O.RoomEnvironment(),0.04).texture;
   const cam=new T.PerspectiveCamera(42,1,0.1,200);
   scene.add(new T.HemisphereLight(0xc8d0ff,0x1a1440,0.7));
@@ -500,9 +500,9 @@ function screenToSim(cx,cy){const r=cv.getBoundingClientRect();if(!GL)return[(cx
 
 /* ---------- atelier : aperçu 3D ---------- */
 let PV=null;
-function initPreview(){const O=window.ORB;if(!O||PV)return;const T=O.THREE;const ren=new T.WebGLRenderer({canvas:$("pv"),antialias:true,alpha:true});ren.setPixelRatio(Math.min(2,window.devicePixelRatio||1));ren.toneMapping=T.ACESFilmicToneMapping;
+function initPreview(){const O=window.ORB;if(!O||PV)return;const T=O.THREE;const ren=new T.WebGLRenderer({canvas:$("pv"),antialias:true,alpha:true});ren.setPixelRatio(Math.min(2,window.devicePixelRatio||1));ren.toneMapping=T.NeutralToneMapping;
   const sc=new T.Scene();sc.environment=new T.PMREMGenerator(ren).fromScene(new O.RoomEnvironment(),0.04).texture;sc.add(new T.HemisphereLight(0xffffff,0x332266,0.8));const dl=new T.DirectionalLight(0xffffff,2);dl.position.set(2,4,3);sc.add(dl);
-  const cam=new T.PerspectiveCamera(32,1,0.1,20);cam.position.set(0,1.35,1.75);cam.lookAt(0,0.3,0);PV={ren,sc,cam,m:null,key:""};ren.setSize(150,150,false)}
+  const cam=new T.PerspectiveCamera(32,1,0.1,20);cam.position.set(0,1.75,2.25);cam.lookAt(0,0.4,0);PV={ren,sc,cam,m:null,key:""};ren.setSize(150,150,false)}
 async function updatePreview(){if(!PV)return;const d=playerDef(),key=d.parts.join();if(PV.key===key)return;PV.key=key;const m=await topModel(d);if(PV.key!==key)return;if(PV.m)PV.sc.remove(PV.m);PV.m=m;PV.sc.add(m)}
 function drawPreview(){if(!PV||!PV.m)return;PV.m.userData.spin.rotation.y+=0.05;PV.m.rotation.z=Math.sin(performance.now()/700)*0.08;PV.ren.render(PV.sc,PV.cam)}
 
