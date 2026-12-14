@@ -1,6 +1,6 @@
 {
   "name": "burst-legends",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "description": "Prototype de combat de toupies en temps réel (nom de travail)",
   "type": "module",
