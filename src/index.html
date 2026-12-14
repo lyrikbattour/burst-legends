@@ -191,7 +191,7 @@ details ul{padding-left:18px;margin:8px 0 0}details li{margin-bottom:5px}
         <li><b>Lancer</b> : deux touches. La puissance donne l'endurance de départ, l'angle donne la stabilité et de l'énergie.</li>
       </ul>
     </details>
-    <div class="ver">Prototype v0.11 · Tranchant d'Aurore jouable · stats à équilibrer</div>
+    <div class="ver">Prototype v0.11.1 · Tranchant d'Aurore personnalisable · stats à équilibrer</div>
   </section>
 
   <section class="ov" id="launch" hidden>
@@ -218,7 +218,6 @@ details ul{padding-left:18px;margin:8px 0 0}details li{margin-bottom:5px}
   </section>
 </div>
 <script src="parts.js"></script>
-<script src="tops.js"></script>
 <script src="arena.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
@@ -236,17 +235,16 @@ const TOPS={
   bastion:{nom:"Sentinelle à Chaîne",rot:1,role:"Défense",type:"def",bres:1.5,parts:["chaine","bloc","sphere"],col:"#3fa9ff",col2:"#d6ecff",atk:0.95,def:1.4,mass:1.45,spd:0.85,decay:1.1,shape:[6,0.9],ult:{nom:"Chaîne sismique",type:"wave",dmg:21}},
   zephyr:{nom:"Titan de Soufre",rot:1,role:"Endurance",type:"end",parts:["titan","orbite","aiguille"],col:"#19d39a",col2:"#c9ffeb",atk:1,def:1,mass:0.9,spd:1.1,decay:0.75,bres:1,shape:[3,0.5],ult:{nom:"Nuage de soufre",type:"comet",dmg:16,spd:3.8,heal:22}},
   equinoxe:{nom:"Gardien d'Orage",rot:0,role:"Équilibre",type:"bal",parts:["orage","pivot","hybride"],col:"#b98cff",col2:"#e4d6ff",atk:1.1,def:1.1,mass:1.1,spd:1,decay:1,bres:1.1,shape:[5,0.78],ult:{nom:"Œil de l'orage",type:"comet",dmg:20,spd:4,heal:10}},
-  /* toupie complète du fil 3D (pas encore découpée en anneau/disque/pointe) : stats fixes, hypothèses */
-  aurore:{nom:"Tranchant d'Aurore",rot:1,role:"Attaque",type:"atk",glb:"aurore",rar:4,parts:["croc","tranchant","crampon"],col:"#ff5fb8",col2:"#6fd8ff",atk:1.36,def:0.86,mass:0.95,spd:1.2,decay:1.22,bres:0.8,vscale:1.3,shape:[2,0.45],ult:{nom:"Aube jumelle",type:"comet",dmg:27,spd:4.6}}
+  aurore:{nom:"Tranchant d'Aurore",rot:1,role:"Attaque",type:"atk",rar:4,parts:["aurore","aurore","aurore"],col:"#ff5fb8",col2:"#6fd8ff",shape:[2,0.45],ult:{nom:"Aube jumelle",type:"comet",dmg:27,spd:4.6}}
 };
 /* pièces : stats issues de toupies-3d/catalog.json (hypothèses à équilibrer) */
-const PARTS={"ring":{"croc":{"type":"attaque","masse_g":16,"attaque":9,"defense":3,"endurance":3,"crans_burst":3},"chaine":{"type":"defense","masse_g":21,"attaque":3,"defense":9,"endurance":5,"crans_burst":6},"titan":{"type":"endurance","masse_g":19,"attaque":2,"defense":5,"endurance":9,"crans_burst":4},"orage":{"type":"equilibre","masse_g":18,"attaque":6,"defense":6,"endurance":6,"crans_burst":4}},"disc":{"tranchant":{"masse_g":20,"attaque":7,"defense":2,"endurance":3},"bloc":{"masse_g":34,"attaque":2,"defense":8,"endurance":5},"orbite":{"masse_g":30,"attaque":2,"defense":4,"endurance":9},"pivot":{"masse_g":27,"attaque":5,"defense":5,"endurance":6}},"driver":{"crampon":{"endurance":2,"crans_burst":0,"vitesse":9,"stabilite":3},"sphere":{"endurance":5,"crans_burst":2,"vitesse":4,"stabilite":9},"aiguille":{"endurance":9,"crans_burst":1,"vitesse":2,"stabilite":5},"hybride":{"endurance":6,"crans_burst":1,"vitesse":6,"stabilite":6}}};
-const PNAME={croc:"Croc",chaine:"Chaîne",titan:"Titan",orage:"Orage",tranchant:"Tranchant",bloc:"Bloc",orbite:"Orbite",pivot:"Pivot",crampon:"Crampon",sphere:"Sphère",aiguille:"Aiguille",hybride:"Hybride"};
+const PARTS={"ring":{"croc":{"type":"attaque","masse_g":16,"attaque":9,"defense":3,"endurance":3,"crans_burst":3},"chaine":{"type":"defense","masse_g":21,"attaque":3,"defense":9,"endurance":5,"crans_burst":6},"titan":{"type":"endurance","masse_g":19,"attaque":2,"defense":5,"endurance":9,"crans_burst":4},"orage":{"type":"equilibre","masse_g":18,"attaque":6,"defense":6,"endurance":6,"crans_burst":4},"aurore":{"type":"attaque","masse_g":17,"attaque":8,"defense":4,"endurance":3,"crans_burst":3}},"disc":{"tranchant":{"masse_g":20,"attaque":7,"defense":2,"endurance":3},"bloc":{"masse_g":34,"attaque":2,"defense":8,"endurance":5},"orbite":{"masse_g":30,"attaque":2,"defense":4,"endurance":9},"pivot":{"masse_g":27,"attaque":5,"defense":5,"endurance":6},"aurore":{"masse_g":21,"attaque":6,"defense":4,"endurance":4}},"driver":{"crampon":{"endurance":2,"crans_burst":0,"vitesse":9,"stabilite":3},"sphere":{"endurance":5,"crans_burst":2,"vitesse":4,"stabilite":9},"aiguille":{"endurance":9,"crans_burst":1,"vitesse":2,"stabilite":5},"hybride":{"endurance":6,"crans_burst":1,"vitesse":6,"stabilite":6},"aurore":{"endurance":3,"crans_burst":0,"vitesse":8,"stabilite":4}}};
+const PNAME={croc:"Croc",chaine:"Chaîne",titan:"Titan",orage:"Orage",tranchant:"Tranchant",bloc:"Bloc",orbite:"Orbite",pivot:"Pivot",crampon:"Crampon",sphere:"Sphère",aiguille:"Aiguille",hybride:"Hybride",aurore:"Aurore"};
 const SLOTS=[["ring","Anneau"],["disc","Disque"],["driver","Pointe"]];
 function partStats(p){const r=PARTS.ring[p[0]],d=PARTS.disc[p[1]],v=PARTS.driver[p[2]];
   const A=0.5*r.attaque+0.3*d.attaque+0.2*v.vitesse,D=0.45*r.defense+0.35*d.defense+0.2*v.stabilite,E=0.3*r.endurance+0.4*d.endurance+0.3*v.endurance;
   return{atk:0.75+A/10*0.65,def:0.75+D/10*0.75,decay:1.45-E/10*0.8,mass:(r.masse_g+d.masse_g+10)/50,spd:0.8+v.vitesse/10*0.45,bres:clamp((r.crans_burst+v.crans_burst)/4.5,0.7,1.8)}}
-const RING2TOP={croc:"solaris",chaine:"bastion",titan:"zephyr",orage:"equinoxe"};
+const RING2TOP={croc:"solaris",chaine:"bastion",titan:"zephyr",orage:"equinoxe",aurore:"aurore"};
 function defFromParts(p){const base=TOPS[RING2TOP[p[0]]],same=base.parts.join()===p.join();return Object.assign({},base,partStats(p),{parts:p.slice(),nom:same?base.nom:base.nom+" perso"})}
 /* cycle : Attaque > Endurance > Défense > Attaque ; Équilibre neutre */
 const ADV={atk:"end",end:"def",def:"atk"};
