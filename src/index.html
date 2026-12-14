@@ -170,7 +170,7 @@ details ul{padding-left:18px;margin:8px 0 0}details li{margin-bottom:5px}
         <li><b>Lancer</b> : deux touches. La puissance donne l'endurance de départ, l'angle donne la stabilité et de l'énergie.</li>
       </ul>
     </details>
-    <div class="ver">Prototype v0.6 · caméra 3e personne et cinématiques · stats à équilibrer</div>
+    <div class="ver">Prototype v0.7 · arène Cratère Astral · stats à équilibrer</div>
   </section>
 
   <section class="ov" id="launch" hidden>
@@ -196,6 +196,7 @@ details ul{padding-left:18px;margin:8px 0 0}details li{margin-bottom:5px}
   </section>
 </div>
 <script src="parts.js"></script>
+<script src="arena.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from "three";
@@ -234,7 +235,7 @@ const CARDS={
 };
 const DECK=["frappe","frappe","frappe","rafale","rafale","garde","garde","souffle"];
 const DIFF=[{react:0.95,atk:0.35,guard:0.25,dodge:0.15,ult:0.4,launch:[0.55,0.85]},{react:0.6,atk:0.55,guard:0.5,dodge:0.3,ult:0.7,launch:[0.7,0.95]},{react:0.36,atk:0.7,guard:0.7,dodge:0.5,ult:0.95,launch:[0.85,1]}];
-const BREACH=[0,TAU/3,2*TAU/3], BW=0.18;
+const BREACH=[TAU/12,5*TAU/12,3*TAU/4], BW=0.15; /* alignées sur les brèches de l'arène Cratère Astral */
 const rnd=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>v<a?a:v>b?b:v;
 for(const k in TOPS)Object.assign(TOPS[k],partStats(TOPS[k].parts));
 let build=TOPS.solaris.parts.slice();
@@ -453,29 +454,46 @@ function initGL(){
   const sun=new T.DirectionalLight(0xffffff,2.2);sun.position.set(3,12,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
   Object.assign(sun.shadow.camera,{left:-6,right:6,top:6,bottom:-6,near:1,far:30});scene.add(sun);
   const A=K;
+  const proc=new T.Group();scene.add(proc);
   // stade
-  const floor=new T.Mesh(new T.CylinderGeometry(A,A*0.97,0.4,96),new T.MeshStandardMaterial({color:0x2c2577,roughness:0.55,metalness:0.25}));floor.position.y=-0.2;floor.receiveShadow=true;scene.add(floor);
-  for(let i=1;i<5;i++){const m=new T.Mesh(new T.RingGeometry(A*i/5-0.015,A*i/5+0.015,96),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.09}));m.rotation.x=-Math.PI/2;m.position.y=0.005;scene.add(m)}
-  const ctr=new T.Mesh(new T.RingGeometry(0.45,0.55,48),new T.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:0.35}));ctr.rotation.x=-Math.PI/2;ctr.position.y=0.006;scene.add(ctr);
+  const floor=new T.Mesh(new T.CylinderGeometry(A,A*0.97,0.4,96),new T.MeshStandardMaterial({color:0x2c2577,roughness:0.55,metalness:0.25}));floor.position.y=-0.2;floor.receiveShadow=true;proc.add(floor);
+  for(let i=1;i<5;i++){const m=new T.Mesh(new T.RingGeometry(A*i/5-0.015,A*i/5+0.015,96),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.09}));m.rotation.x=-Math.PI/2;m.position.y=0.005;proc.add(m)}
+  const ctr=new T.Mesh(new T.RingGeometry(0.45,0.55,48),new T.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:0.35}));ctr.rotation.x=-Math.PI/2;ctr.position.y=0.006;proc.add(ctr);
   const wallMat=new T.MeshStandardMaterial({color:0x3b3394,roughness:0.4,metalness:0.4}),N=96,segW=(A+0.2)*TAU/N*1.04;
   const segGeo=new T.BoxGeometry(segW,0.55,0.4);
-  for(let i=0;i<N;i++){const a=(i+0.5)/N*TAU;if(inBreach(Math.cos(a),Math.sin(a)))continue;const m=new T.Mesh(segGeo,wallMat);m.position.set(Math.cos(a)*(A+0.2),0.1,Math.sin(a)*(A+0.2));m.rotation.y=-(a+Math.PI/2);m.castShadow=m.receiveShadow=true;scene.add(m)}
-  for(const b of BREACH){const m=new T.Mesh(new T.RingGeometry(A-0.12,A+0.45,24,1,-(b+BW),2*BW),new T.MeshBasicMaterial({color:0xff3d7f,transparent:true,opacity:0.85,side:T.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.y=0.01;scene.add(m)}
-  const rim=new T.Mesh(new T.RingGeometry(A+0.4,A+3.5,96),new T.MeshStandardMaterial({color:0x16123a,roughness:0.9}));rim.rotation.x=-Math.PI/2;rim.position.y=0.38;scene.add(rim);
+  for(let i=0;i<N;i++){const a=(i+0.5)/N*TAU;if(inBreach(Math.cos(a),Math.sin(a)))continue;const m=new T.Mesh(segGeo,wallMat);m.position.set(Math.cos(a)*(A+0.2),0.1,Math.sin(a)*(A+0.2));m.rotation.y=-(a+Math.PI/2);m.castShadow=m.receiveShadow=true;proc.add(m)}
+  for(const b of BREACH){const m=new T.Mesh(new T.RingGeometry(A-0.12,A+0.45,24,1,-(b+BW),2*BW),new T.MeshBasicMaterial({color:0xff3d7f,transparent:true,opacity:0.85,side:T.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.y=0.01;proc.add(m)}
+  const rim=new T.Mesh(new T.RingGeometry(A+0.4,A+3.5,96),new T.MeshStandardMaterial({color:0x16123a,roughness:0.9}));rim.rotation.x=-Math.PI/2;rim.position.y=0.38;proc.add(rim);
+  const deco=new T.Group();scene.add(deco);
   scene.background=new T.Color(0x120e33);scene.fog=new T.Fog(0x120e33,14,30);
-  const stand=new T.Mesh(new T.CylinderGeometry(15,11,7,64,1,true),new T.MeshStandardMaterial({color:0x221a5a,roughness:0.9,side:T.BackSide}));stand.position.y=2.6;scene.add(stand);
-  for(let i=0;i<3;i++){const ring=new T.Mesh(new T.TorusGeometry(11.6+i*1.1,0.05,6,96),new T.MeshBasicMaterial({color:[0xff3d7f,0xffd23f,0x3fa9ff][i]}));ring.rotation.x=Math.PI/2;ring.position.y=1.2+i*1.5;scene.add(ring)}
+  const stand=new T.Mesh(new T.CylinderGeometry(15,11,7,64,1,true),new T.MeshStandardMaterial({color:0x221a5a,roughness:0.9,side:T.BackSide}));stand.position.y=2.6;deco.add(stand);
+  for(let i=0;i<3;i++){const ring=new T.Mesh(new T.TorusGeometry(11.6+i*1.1,0.05,6,96),new T.MeshBasicMaterial({color:[0xff3d7f,0xffd23f,0x3fa9ff][i]}));ring.rotation.x=Math.PI/2;ring.position.y=1.2+i*1.5;deco.add(ring)}
   const pit=new T.Mesh(new T.PlaneGeometry(60,60),new T.MeshStandardMaterial({color:0x0b0920}));pit.rotation.x=-Math.PI/2;pit.position.y=-3;scene.add(pit);
-  GL={T,ren,scene,cam,sun,tops:[],v:new T.Vector3(),ray:new T.Raycaster(),plane:new T.Plane(new T.Vector3(0,1,0),0)};
+  GL={T,ren,scene,cam,sun,tops:[],v:new T.Vector3(),ray:new T.Raycaster(),plane:new T.Plane(new T.Vector3(0,1,0),0),hl:null,proc,deco};
+  loadArena();
   fit();
   return Promise.all(Object.keys(TOPS).map(k=>topModel(TOPS[k]))).then(()=>GL);
 }
+function b64buf(b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer}
+function loadArena(){
+  if(!window.ARENA_GLB)return;const {T,scene}=GL;
+  new window.ORB.GLTFLoader().parse(b64buf(window.ARENA_GLB),"",g=>{
+    const ar=g.scene,sc=K/4.25;ar.scale.setScalar(sc);ar.traverse(o=>{if(o.isMesh){o.receiveShadow=true;o.castShadow=false}});scene.add(ar);ar.updateMatrixWorld(true);
+    GL.proc.visible=false;
+    // profil de la cuvette : hauteur du sol selon le rayon (lancer de rayons vers le bas, hors brèches)
+    const ray=new T.Raycaster(),hl=[];
+    for(let i=0;i<=44;i++){const r=i/40*K,a=Math.PI/2;ray.set(new T.Vector3(Math.cos(a)*r,20,Math.sin(a)*r),new T.Vector3(0,-1,0));const h=ray.intersectObject(ar,true);hl.push(h.length?h[0].point.y:0)}
+    GL.hl=hl;
+    const tag=document.createElement("script");tag.src="tribunes.js";tag.onload=()=>{if(!window.TRIBUNES_GLB)return;new window.ORB.GLTFLoader().parse(b64buf(window.TRIBUNES_GLB),"",t=>{t.scene.scale.setScalar(sc);scene.add(t.scene);GL.deco.visible=false},()=>{})};document.body.appendChild(tag);
+  },e=>{console.warn("arène",e)});
+}
+function gh(x,y){if(!GL||!GL.hl)return 0;const r=Math.hypot(x,y)*40,i=Math.min(43,Math.floor(r)),f=Math.min(1,r-i);return GL.hl[i]*(1-f)+GL.hl[i+1]*f}
 async function placeTops(){
   if(!GL)return;
   for(const m of GL.tops)GL.scene.remove(m);GL.tops=[];
   for(const f of [P,E]){const m=await topModel(f.d);f.m=m;GL.scene.add(m);GL.tops.push(m)}
 }
-function pr(x,y,h){if(!GL)return[W(x),W(y)];const v=GL.v.set(x*K,h,y*K).project(GL.cam);return[(v.x+1)/2*SW,(1-v.y)/2*SH]}
+function pr(x,y,h){if(!GL)return[W(x),W(y)];const v=GL.v.set(x*K,h+gh(x,y),y*K).project(GL.cam);return[(v.x+1)/2*SW,(1-v.y)/2*SH]}
 function render3D(){
   const {cam,ren,scene}=GL,A=K;
   const sh=shake>0?shake*0.01:0,now=performance.now(),rd=Math.min(0.05,(now-(GL.lt||now))/1000);GL.lt=now;
@@ -486,17 +504,18 @@ function render3D(){
       if(cine.kind==="ult"){a=base+Math.PI*0.45+u*2.8;rad=3.8-u*1.0;h=1.0+u*0.8}
       else if(cine.kind==="vanish"){a=base+Math.PI+0.5;rad=3.4;h=1.5}
       else{a=base+(f===P?1:-1)*Math.PI*0.62+u*0.5;rad=3.1;h=0.9}
-      GL.tp.set(X+Math.cos(a)*rad,h,Z+Math.sin(a)*rad);GL.tl.set(X+ox*0.7,0.45,Z+oz*0.7);k=GL.cineCut?1:1-Math.exp(-12*rd);GL.cineCut=false}
-    else{const back=3.9+L*0.12;GL.tp.set(px-fx*back+rx*0.9,2.0+L*0.1,pz-fz*back+rz*0.9);GL.tl.set(px+fx*L*0.55,0.25,pz+fz*L*0.55);k=GL.snap?1:1-Math.exp(-4.5*rd);GL.snap=false}
+      const gf=gh(f.x,f.y);GL.tp.set(X+Math.cos(a)*rad,h+gf,Z+Math.sin(a)*rad);GL.tl.set(X+ox*0.7,0.45+gf,Z+oz*0.7);k=GL.cineCut?1:1-Math.exp(-12*rd);GL.cineCut=false}
+    else{const back=3.9+L*0.12;const gp=gh(P.x,P.y),ge=gh(E.x,E.y);GL.tp.set(px-fx*back+rx*0.9,2.0+L*0.1+gp,pz-fz*back+rz*0.9);GL.tl.set(px+fx*L*0.55,0.25+(gp+ge)/2,pz+fz*L*0.55);k=GL.snap?1:1-Math.exp(-4.5*rd);GL.snap=false}
     GL.cp.lerp(GL.tp,k);GL.cl.lerp(GL.tl,k);cam.position.set(GL.cp.x+rnd(-sh,sh),GL.cp.y+rnd(-sh,sh),GL.cp.z);cam.lookAt(GL.cl);
   }else{const dist=A*2.45;cam.position.set(0,dist*Math.sin(1.0),dist*Math.cos(1.0));cam.lookAt(0,0,A*0.08)}
   if(P&&P.m)for(const f of [P,E]){
     const m=f.m,u=m.userData;if(!m)continue;
     const dd=Math.hypot(f.x,f.y);
-    m.position.set(f.x*K,f.out?-Math.max(0,dd-1)*4:0,f.y*K);
+    const g0=gh(f.x,f.y);m.position.set(f.x*K,f.out?g0-Math.max(0,dd-1)*4:g0,f.y*K);
+    const sl=dd>0.01&&!f.out?(gh(f.x*1.02,f.y*1.02)-g0)/(dd*0.02*K):0,nx=dd>0.01?f.x/dd:0,nz=dd>0.01?f.y/dd:0;
     u.spin.rotation.y=-f.ang*0.6;
     const s=f.spin;let tilt=s<=0?0.5:s<30?(30-s)/30*0.3:0.03;
-    m.rotation.x=Math.cos(f.ang*0.12)*tilt;m.rotation.z=Math.sin(f.ang*0.12)*tilt;
+    m.rotation.x=Math.cos(f.ang*0.12)*tilt-Math.atan(nz*sl);m.rotation.z=Math.sin(f.ang*0.12)*tilt+Math.atan(nx*sl);
     if(f.burstT){const t=(performance.now()-f.burstT)/1000;u.pieces.forEach((p,i)=>{const a=i*TAU/3+0.7;p.position.set(Math.cos(a)*t*2.2,Math.max(-0.2,(i===0?0:-0.3)+3.2*t-5*t*t)+(i===0?0.6*t:0),Math.sin(a)*t*2.2);p.rotation.set(t*(3+i),t*2,t*(i+1)*2)})}
     else u.pieces.forEach(p=>{p.position.set(0,0,0);p.rotation.set(0,0,0)});
   }

@@ -39,4 +39,4 @@ puis ouvrir http://localhost:8080.
 
 ## Mettre à jour les modèles 3D
 Quand le fil 3D livre de nouveaux `.glb` dans `toupies-3d/parts/`, régénérer `src/parts.js`
-avec `node scripts/parts.mjs ../toupies-3d/parts`, puis `npm run build && npx cap sync`.
+avec `node scripts/parts.mjs ../toupies-3d/parts` ; l'arène se régénère avec `node scripts/arena.mjs ../arenes`, puis `npm run build && npx cap sync`.
